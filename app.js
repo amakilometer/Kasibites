@@ -169,16 +169,34 @@ function reportBox(b) {
   box.append(btn, msg);
   return box;
 }
+function parseHours(v) {
+  var m = /^(\d\d):(\d\d)-(\d\d):(\d\d)$/.exec(v || "");
+  return m ? { o: +m[1] * 60 + +m[2], c: +m[3] * 60 + +m[4] } : null;
+}
+function nowMins() {
+  var p = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Johannesburg", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()), hh = 0, mm = 0;
+  p.forEach(function (x) { if (x.type === "hour") hh = +x.value; if (x.type === "minute") mm = +x.value; });
+  return hh * 60 + mm;
+}
+function isOpenNow(b) {
+  if (!b.open) return false;
+  var t = parseHours(b.hours);
+  if (!t || t.o === t.c) return true;
+  var n = nowMins();
+  return t.o < t.c ? (n >= t.o && n < t.c) : (n >= t.o || n < t.c);
+}
+function fmtHours(v) { var t = parseHours(v); return t ? v.slice(0, 5) + " to " + v.slice(6) + " every day" : v; }
 function card(b) {
+  var op = isOpenNow(b);
   var stale = b.live && b.updatedAt && (Date.now() - b.updatedAt > 30 * 60000);
   var facts = [];
-  if (b.hours) facts.push(h("span", null, "Hours: " + b.hours));
+  if (b.hours) facts.push(h("span", null, "Hours: " + fmtHours(b.hours)));
   if (b.address) facts.push(h("span", null, "Address: " + b.address));
   if (b.phone) facts.push(h("span", null, "Phone: " + b.phone));
   if (b.live) facts.push(h("span", { class: stale ? "" : "live" }, stale ? "Last seen " + ago(b.updatedAt) : "Live location · " + ago(b.updatedAt)));
-  return h("li", { class: "biz" + (b.open ? "" : " closed") },
+  return h("li", { class: "biz" + (op ? "" : " closed") },
     gallery(b),
-    h("div", { class: "bhead" }, h("h3", null, b.name), h("span", { class: "pill " + (b.open ? "on" : "off") }, b.open ? "Open" : "Closed")),
+    h("div", { class: "bhead" }, h("h3", null, b.name), h("span", { class: "pill " + (op ? "on" : "off") }, op ? "Open" : "Closed")),
     h("p", { class: "meta" }, b.category + " · " + fmtDist(b.d) + " away"),
     b.about ? h("p", { class: "about" }, b.about) : null,
     facts.length ? h("div", { class: "facts" }, facts) : null,
@@ -218,7 +236,7 @@ function renderFind() {
   if (dataState === "error") { note.hidden = false; note.textContent = "Can't load places. Check that your data or Wi-Fi is on."; }
 
   var all = list.map(function (b) { b.d = dist(pos, b); return b; }).filter(function (b) { return b.d <= RADIUS; });
-  var l = all.filter(function (b) { return (cat === "All" || b.category === cat) && (!onlyOpen || b.open); }).sort(function (a, b) { return a.d - b.d; });
+  var l = all.filter(function (b) { return (cat === "All" || b.category === cat) && (!onlyOpen || isOpenNow(b)); }).sort(function (a, b) { return a.d - b.d; });
   if (!l.length) {
     if (!all.length) ul.append(emptyCard("No places within 5 km yet", "Food businesses that join Amakilometer near you will show up here."));
     else ul.append(emptyCard("Nothing matches right now", onlyOpen ? "Nothing open in this category within 5 km. Try All food, or untick Open now only." : "No places in this category within 5 km."));
@@ -307,7 +325,7 @@ function collect(quiet) {
   }
   return {
     user_id: user.id, name: name, category: $("#bCat").value, about: $("#bAbout").value.trim().slice(0, 280),
-    hours: $("#bHours").value.trim().slice(0, 60), phone: $("#bPhone").value.trim().slice(0, 30),
+    hours: ($("#bOpens").value && $("#bCloses").value) ? $("#bOpens").value + "-" + $("#bCloses").value : "", phone: $("#bPhone").value.trim().slice(0, 30),
     address: $("#bAddress").value.trim().slice(0, 120),
     is_open: $("#bOpen").checked, is_live: $("#bLive").checked, lat: pin.lat, lng: pin.lng, media: readMedia()
   };
@@ -354,7 +372,7 @@ function loadMine() {
     var b = cleanRow(res.data); if (!b) return;
     formLoaded = true; listed = true; $("#delBtn").hidden = false; showApproval(b.approved);
     $("#bName").value = b.name; $("#bCat").value = b.category; $("#bAbout").value = b.about;
-    $("#bHours").value = b.hours; $("#bPhone").value = b.phone; $("#bAddress").value = b.address; $("#bOpen").checked = b.open; $("#bLive").checked = b.live;
+    var ht = parseHours(b.hours); $("#bOpens").value = ht ? b.hours.slice(0, 5) : ""; $("#bCloses").value = ht ? b.hours.slice(6) : ""; $("#bPhone").value = b.phone; $("#bAddress").value = b.address; $("#bOpen").checked = b.open; $("#bLive").checked = b.live;
     media = b.media.map(function (m) { return { p: m.p, t: m.t, n: m.n || "", c: m.c === undefined ? "" : String(m.c) }; }); renderMedia();
     pin = { lat: b.lat, lng: b.lng }; renderPin();
   });
@@ -408,7 +426,7 @@ function removeListing(b) {
 }
 function adminCard(b, reps, mode) {
   var facts = [];
-  if (b.hours) facts.push(h("span", null, "Hours: " + b.hours));
+  if (b.hours) facts.push(h("span", null, "Hours: " + fmtHours(b.hours)));
   if (b.address) facts.push(h("span", null, "Address: " + b.address));
   if (b.phone) facts.push(h("span", null, "Phone: " + b.phone));
   facts.push(h("span", null, "Spot: " + b.lat.toFixed(4) + ", " + b.lng.toFixed(4)));

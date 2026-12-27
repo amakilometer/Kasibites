@@ -179,7 +179,8 @@ h3.sec{margin-top:4px}
         <p class="hint" id="mediaMsg">Add a photo of each item, then type its name and price under it, like Kota R35. Up to 12 files. Videos up to 20 MB (MP4 or WebM). Changing a price does not need a new review.</p>
       </div>
       <div class="two">
-        <label class="f" for="bHours">Trading hours<input type="text" id="bHours" maxlength="60" placeholder="Mon–Sat 07:00–17:00"></label>
+        <label class="f" for="bOpens">Opens at<input type="time" id="bOpens"></label>
+        <label class="f" for="bCloses">Closes at<input type="time" id="bCloses"></label>
         <label class="f" for="bPhone">Phone<input type="text" id="bPhone" maxlength="30" inputmode="tel" placeholder="082 000 0000"></label>
         <label class="f" for="bAddress">Address (optional)<input type="text" id="bAddress" maxlength="120" autocomplete="street-address" placeholder="12 Vilakazi St, Orlando West, Soweto"></label>
       </div>
@@ -189,7 +190,7 @@ h3.sec{margin-top:4px}
         <div class="actions" style="margin-top:8px"><button type="button" class="ghost" id="pinHere">Use where I am now</button></div>
         <p class="hint">Customers within 5 km can see this spot. Set it while you are at your stall or shop.</p>
       </div>
-      <label class="sw"><input type="checkbox" id="bOpen" checked><span>Open now</span></label>
+      <label class="sw"><input type="checkbox" id="bOpen" checked><span>Open today (turn off if you are closed all day)</span></label>
       <label class="sw"><input type="checkbox" id="bLive"><span>Share my live location</span></label>
       <p class="hint" id="liveMsg">For food carts and market stalls that move. Customers see you move while Amakilometer is open on your phone.</p>
       <div class="actions">
