@@ -1,6 +1,6 @@
-// Keeps the app shell available offline and lets Kasibites install to the home screen.
+// Keeps the app shell available offline and lets Amakilometer install to the home screen.
 // Business data always comes live from the network; it is never cached here.
-var VERSION = "kasibites-v10";
+var VERSION = "kasibites-v11";
 var SHELL = ["./", "index.html", "app.js", "config.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 
 self.addEventListener("install", function (e) {

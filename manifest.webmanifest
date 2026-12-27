@@ -1,6 +1,6 @@
 {
-  "name": "Kasibites",
-  "short_name": "Kasibites",
+  "name": "Amakilometer",
+  "short_name": "Amakilometer",
   "description": "Find places to eat, open near you.",
   "start_url": "./",
   "scope": "./",

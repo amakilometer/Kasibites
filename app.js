@@ -197,12 +197,12 @@ function renderFind() {
   where.hidden = true; filters.hidden = true;
 
   if (!configured) {
-    ul.append(emptyCard("Kasibites isn't connected yet", "Add your Supabase details to config.js, then reload. The README explains each step."));
+    ul.append(emptyCard("Amakilometer isn't connected yet", "Add your Supabase details to config.js, then reload. The README explains each step."));
     return;
   }
   if (locState === "finding" && !pos) { note.hidden = false; note.textContent = "Finding where you are…"; return; }
   if (locState === "denied" && !pos) {
-    ul.append(emptyCard("Turn on location", "Kasibites needs your location to show places within 5 km. Allow location for this app in your phone or browser settings, then tap Try again.",
+    ul.append(emptyCard("Turn on location", "Amakilometer needs your location to show places within 5 km. Allow location for this app in your phone or browser settings, then tap Try again.",
       h("button", { class: "btn", type: "button", onclick: startLocation }, "Try again")));
     return;
   }
@@ -220,7 +220,7 @@ function renderFind() {
   var all = list.map(function (b) { b.d = dist(pos, b); return b; }).filter(function (b) { return b.d <= RADIUS; });
   var l = all.filter(function (b) { return (cat === "All" || b.category === cat) && (!onlyOpen || b.open); }).sort(function (a, b) { return a.d - b.d; });
   if (!l.length) {
-    if (!all.length) ul.append(emptyCard("No places within 5 km yet", "Food businesses that join Kasibites near you will show up here."));
+    if (!all.length) ul.append(emptyCard("No places within 5 km yet", "Food businesses that join Amakilometer near you will show up here."));
     else ul.append(emptyCard("Nothing matches right now", onlyOpen ? "Nothing open in this category within 5 km. Try All food, or untick Open now only." : "No places in this category within 5 km."));
     return;
   }
@@ -362,7 +362,7 @@ function loadMine() {
 function renderMine() {
   var gate = $("#mineGate"), auth = $("#authForm"), form = $("#bizForm");
   gate.hidden = auth.hidden = form.hidden = true;
-  if (!configured) { gate.hidden = false; gate.textContent = "Kasibites isn't connected yet. Add your Supabase details to config.js."; return; }
+  if (!configured) { gate.hidden = false; gate.textContent = "Amakilometer isn't connected yet. Add your Supabase details to config.js."; return; }
   if (!user) { auth.hidden = false; return; }
   form.hidden = false; $("#whoEmail").textContent = user.email || "Signed in"; renderMedia(); renderPin();
 }
@@ -476,7 +476,7 @@ function authDo(kind) {
   p.then(function (res) {
     if (res.error) { err.textContent = res.error.message; return; }
     if (kind === "up" && !res.data.session) err.textContent = "Check your email to confirm your account, then sign in.";
-  }).catch(function () { err.textContent = "Couldn't reach Kasibites. Check your connection."; });
+  }).catch(function () { err.textContent = "Couldn't reach Amakilometer. Check your connection."; });
 }
 function init() {
   $("#tabFind").onclick = function () { tab("find"); };
@@ -502,7 +502,7 @@ function init() {
       if (!pin && pos) { pin = { lat: pos.lat, lng: pos.lng }; renderPin(); }
       if (!collect()) { e.target.checked = false; return; }
       lastLivePt = null; save(false);
-      $("#liveMsg").textContent = "Sharing your live location. Customers see you move while Kasibites is open.";
+      $("#liveMsg").textContent = "Sharing your live location. Customers see you move while Amakilometer is open.";
     } else {
       $("#liveMsg").textContent = "Live location is off. Customers see your saved spot.";
       if (listed) save(false);
